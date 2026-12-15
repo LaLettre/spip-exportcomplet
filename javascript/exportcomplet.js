@@ -86,6 +86,7 @@
 		var tout = el('input', { type: 'checkbox' });
 		tout.addEventListener('change', function () {
 			form.querySelectorAll('input[name="tables[]"]').forEach(function (c) { c.checked = tout.checked; });
+			if (typeof majTotal === 'function') { majTotal(); }
 		});
 		var radioUnique = el('input', { type: 'radio', name: 'base_format', value: 'unique' });
 		radioUnique.checked = true;
@@ -111,16 +112,65 @@
 		toutDossiers.checked = true;
 		toutDossiers.addEventListener('change', function () {
 			groupes.querySelectorAll('input[data-dossier]').forEach(function (c) { c.checked = toutDossiers.checked; });
+			majTotal();
 		});
 		groupes.appendChild(el('p', null, [el('label', null, [toutDossiers, ' ', el('strong', { text: 'Tout cocher / tout décocher' })])]));
+		var spansTaille = {};
+		var tailles = {};
+		var calculFini = false;
+		function spanTaille(nom) {
+			spansTaille[nom] = el('span', { 'class': 'taille', text: 'calcul…' });
+			return spansTaille[nom];
+		}
 		infosRacine.dossiers.forEach(function (x) {
 			var cb = el('input', { type: 'checkbox', 'data-dossier': x.nom, 'data-groupe': x.groupe });
 			cb.checked = true;
-			groupes.appendChild(el('p', null, [el('label', null, [cb, ' ' + x.nom + '/ ', el('span', { 'class': 'cible', text: '→ ' + (x.groupe === 'img' ? 'IMG.zip' : 'autres.zip') })])]));
+			cb.addEventListener('change', majTotal);
+			groupes.appendChild(el('p', null, [el('label', null, [cb, ' ' + x.nom + '/ ', spanTaille(x.nom), ' ', el('span', { 'class': 'cible', text: '→ ' + (x.groupe === 'img' ? 'IMG.zip' : 'autres.zip') })])]));
 		});
 		var cbRacine = el('input', { type: 'checkbox', 'data-racine': '1' });
 		cbRacine.checked = true;
-		groupes.appendChild(el('p', null, [el('label', null, [cbRacine, ' Fichiers posés à la racine du site (' + infosRacine.fichiers + ' : index.php, .htaccess…) ', el('span', { 'class': 'cible', text: '→ autres.zip' })])]));
+		cbRacine.addEventListener('change', majTotal);
+		groupes.appendChild(el('p', null, [el('label', null, [cbRacine, ' Fichiers posés à la racine du site (index.php, .htaccess…) ', spanTaille(''), ' ', el('span', { 'class': 'cible', text: '→ autres.zip' })])]));
+		groupes.appendChild(el('p', { 'class': 'explication', text: 'tmp/ et local/ (caches) ne sont pas dans la liste : leur contenu n’est pas copié, mais ils sont recréés vides dans autres.zip.' }));
+		var total = el('p', { 'class': 'exportcomplet-total' });
+		groupes.appendChild(total);
+		function majTotal() {
+			var o = 0;
+			var n = 0;
+			var ok = true;
+			groupes.querySelectorAll('input[data-dossier]').forEach(function (c) {
+				var t = tailles[c.getAttribute('data-dossier')];
+				if (c.checked && t) { o += t.octets; n += t.nb; }
+			});
+			if (cbRacine.checked && tailles['']) { o += tailles[''].octets; n += tailles[''].nb; }
+			var base = 0;
+			form.querySelectorAll('input[name="tables[]"]').forEach(function (c) {
+				if (c.checked) { (d.tables || []).forEach(function (t) { if (t.nom === c.value) { base += t.octets; } }); }
+			});
+			total.innerHTML = '';
+			total.appendChild(el('strong', { text: (calculFini ? 'Total des dossiers cochés : ' : 'Total des dossiers cochés (calcul en cours) : ') + taille(o) + ' (' + nombre(n) + ' fichiers)' }));
+			total.appendChild(document.createTextNode(' · base de données : environ ' + taille(base) + ' avant compression (le fichier final sera bien plus petit).'));
+			if (d.disque_libre_mo !== null && (o + base) / 1048576 > d.disque_libre_mo * 0.9) {
+				total.appendChild(el('span', { 'class': 'exportcomplet-alerte', text: ' Attention : l’espace libre sur le serveur (' + nombre(d.disque_libre_mo) + ' Mo) risque de ne pas suffire. Vous pourrez télécharger puis supprimer les fichiers au fur et à mesure.' }));
+			}
+		}
+		function calculer(recommencer) {
+			var fd = new FormData();
+			if (recommencer) { fd.append('recommencer', '1'); }
+			appeler(urls.tailles, fd).then(function (j) {
+				tailles = j.tailles || {};
+				calculFini = j.fini;
+				Object.keys(spansTaille).forEach(function (k) {
+					var t = tailles[k];
+					spansTaille[k].textContent = t ? '(' + taille(t.octets) + ', ' + nombre(t.nb) + ' fichiers' + (j.fini ? ')' : '…)') : '';
+				});
+				majTotal();
+				if (!j.fini && document.body.contains(form)) { setTimeout(function () { calculer(false); }, j.occupe ? 2000 : 200); }
+			}).catch(function () {
+				if (document.body.contains(form)) { setTimeout(function () { calculer(false); }, 3000); }
+			});
+		}
 		var vol = el('select', { name: 'volume' });
 		[[250, '250 Mo'], [500, '500 Mo'], [1000, '1 Go'], [2000, '2 Go'], [3900, '3,9 Go, maximum du format ZIP (conseillé)']].forEach(function (o) {
 			var opt = el('option', { value: o[0], text: o[1] });
@@ -182,6 +232,8 @@
 			});
 		});
 		racine.appendChild(form);
+		form.querySelectorAll('input[name="tables[]"]').forEach(function (c) { c.addEventListener('change', majTotal); });
+		calculer(true);
 	}
 
 	/* ---------- Suivi de l'export ---------- */

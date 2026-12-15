@@ -15,7 +15,7 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 	return;
 }
 
-const EXPORTCOMPLET_VERSION = '1.3.1';
+const EXPORTCOMPLET_VERSION = '1.4.0';
 /** Taille maximale (octets, compressé) d'un fichier SQL avant de passer au suivant */
 const EXPORTCOMPLET_SQL_PART_MAX = 256 * 1024 * 1024;
 /** Taille visée (octets, non compressé) d'un lot de lignes lu en une requête */
@@ -1216,4 +1216,64 @@ function exportcomplet_chemin_gros($n) {
 		return '';
 	}
 	return $chemin;
+}
+
+/* ------------------------------------------------------------------ */
+/* Calcul de la taille des dossiers, par lots                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Fait avancer le calcul de la taille des dossiers de la racine pendant
+ * quelques secondes. L'état est gardé dans tmp/exportcomplet/tailles.json.
+ * @return array ['fini' => bool, 'tailles' => [nom => ['octets' => n, 'nb' => n]]]
+ */
+function exportcomplet_calculer_tailles($recommencer = false, $budget = 5.0) {
+	$verrou = exportcomplet_verrou(false);
+	$fichier = exportcomplet_dossier_base() . 'tailles.json';
+	$etat = $recommencer ? null : json_decode((string) @file_get_contents($fichier), true);
+	if (!$verrou) {
+		return is_array($etat) ? $etat + ['occupe' => true] : ['fini' => false, 'tailles' => [], 'occupe' => true];
+	}
+	$racine = exportcomplet_racine();
+	if (!is_array($etat)) {
+		$etat = ['fini' => false, 'file' => [], 'tailles' => []];
+		$etat['tailles'][''] = ['octets' => 0, 'nb' => 0];
+		foreach (scandir($racine) ?: [] as $e) {
+			if ($e === '.' || $e === '..' || is_link($racine . $e)) {
+				continue;
+			}
+			if (is_dir($racine . $e)) {
+				if (exportcomplet_groupe_de($e, true)) {
+					$etat['tailles'][$e] = ['octets' => 0, 'nb' => 0];
+					$etat['file'][] = [$e, $e];
+				}
+			} elseif (is_file($racine . $e)) {
+				$etat['tailles']['']['octets'] += (int) @filesize($racine . $e);
+				$etat['tailles']['']['nb']++;
+			}
+		}
+	}
+	$limite = microtime(true) + $budget;
+	while ($etat['file'] && microtime(true) < $limite) {
+		[$haut, $rel] = array_shift($etat['file']);
+		foreach (@scandir($racine . $rel) ?: [] as $e) {
+			if ($e === '.' || $e === '..') {
+				continue;
+			}
+			$a = $racine . $rel . '/' . $e;
+			if (is_link($a)) {
+				continue;
+			}
+			if (is_dir($a)) {
+				$etat['file'][] = [$haut, $rel . '/' . $e];
+			} else {
+				$etat['tailles'][$haut]['octets'] += (int) @filesize($a);
+				$etat['tailles'][$haut]['nb']++;
+			}
+		}
+	}
+	$etat['fini'] = !$etat['file'];
+	@file_put_contents($fichier, json_encode($etat, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+	exportcomplet_deverrou($verrou);
+	return $etat;
 }

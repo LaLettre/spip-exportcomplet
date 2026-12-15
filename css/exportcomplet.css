@@ -26,3 +26,6 @@
 .exportcomplet .btn_danger { background: #c0392b; color: #fff; border-color: #a93226; }
 .exportcomplet-dossiers p { margin: .2em 0; }
 .exportcomplet-dossiers .cible { color: #888; font-size: .9em; }
+.exportcomplet-dossiers .taille { color: #2a6db0; font-size: .9em; }
+.exportcomplet-total { margin-top: .8em; padding: .5em .8em; background: #f2f6fb; border-radius: 4px; }
+.exportcomplet-alerte { color: #c0392b; font-weight: bold; }

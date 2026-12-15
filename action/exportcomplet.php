@@ -48,6 +48,11 @@ function action_exportcomplet_dist($arg = null) {
 			exportcomplet_json(exportcomplet_reponse_etat());
 			break;
 
+		case 'tailles':
+			$t = exportcomplet_calculer_tailles((bool) _request('recommencer'));
+			exportcomplet_json(['fini' => $t['fini'], 'tailles' => $t['tailles'], 'occupe' => !empty($t['occupe'])]);
+			break;
+
 		case 'etape':
 			$r = exportcomplet_etape();
 			if (!empty($r['occupe'])) {
