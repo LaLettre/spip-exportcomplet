@@ -371,6 +371,15 @@ function exportcomplet_supprimer_tout() {
 	if (!$dir) {
 		return true;
 	}
+	$etat = exportcomplet_lire_etat();
+	if ($etat && !empty($etat['dir_public'])) {
+		$pub = exportcomplet_racine() . $etat['dir_public'];
+		foreach (glob($pub . '*') ?: [] as $f) {
+			@unlink($f);
+		}
+		@unlink($pub . '.htaccess');
+		@rmdir($pub);
+	}
 	foreach (scandir($dir) as $f) {
 		if ($f !== '.' && $f !== '..') {
 			@unlink($dir . $f);
@@ -1154,7 +1163,7 @@ function exportcomplet_supprimer_fichier($nom) {
 	if ($etat) {
 		foreach ($etat['fichiers'] as &$f) {
 			if ($f['nom'] === $nom && !$f['supprime']) {
-				@unlink($etat['dir'] . $nom);
+				@unlink(exportcomplet_chemin_entree($etat, $f));
 				$f['supprime'] = true;
 				$ok = true;
 			}
@@ -1175,8 +1184,8 @@ function exportcomplet_chemin_fichier($nom) {
 		return '';
 	}
 	foreach ($etat['fichiers'] as $f) {
-		if ($f['nom'] === $nom && !$f['supprime'] && is_file($etat['dir'] . $nom)) {
-			return $etat['dir'] . $nom;
+		if ($f['nom'] === $nom && !$f['supprime'] && is_file(exportcomplet_chemin_entree($etat, $f))) {
+			return exportcomplet_chemin_entree($etat, $f);
 		}
 	}
 	return '';
@@ -1276,4 +1285,56 @@ function exportcomplet_calculer_tailles($recommencer = false, $budget = 5.0) {
 	@file_put_contents($fichier, json_encode($etat, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
 	exportcomplet_deverrou($verrou);
 	return $etat;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lien direct (téléchargement servi par le serveur web, sans PHP)     */
+/* ------------------------------------------------------------------ */
+
+/** Chemin réel d'un fichier de la liste (dossier privé, ou public après « lien direct ») */
+function exportcomplet_chemin_entree(array $etat, array $f) {
+	if (!empty($f['direct'])) {
+		return exportcomplet_racine() . $f['direct'];
+	}
+	return $etat['dir'] . $f['nom'];
+}
+
+/**
+ * Déplace un fichier terminé dans local/exportcomplet-<aléatoire>/ pour qu'il soit
+ * téléchargé directement par le serveur web : plus de limite de durée PHP, reprise
+ * native. L'adresse est impossible à deviner, mais quiconque la connaît peut
+ * télécharger le fichier : à supprimer dès qu'il est récupéré.
+ */
+function exportcomplet_lien_direct($nom) {
+	$verrou = exportcomplet_verrou(true);
+	if (!$verrou) {
+		return false;
+	}
+	$etat = exportcomplet_lire_etat();
+	$ok = false;
+	if ($etat) {
+		$local = defined('_NOM_TEMPORAIRES_ACCESSIBLES') ? _NOM_TEMPORAIRES_ACCESSIBLES : 'local/';
+		if (empty($etat['dir_public'])) {
+			$etat['dir_public'] = rtrim($local, '/') . '/exportcomplet-' . bin2hex(random_bytes(16)) . '/';
+		}
+		$pub = exportcomplet_racine() . $etat['dir_public'];
+		if (!is_dir($pub)) {
+			@mkdir($pub, 0755, true);
+			// index.html vide : pas de liste du dossier. Pas de .htaccess, qui peut
+			// provoquer une erreur 500 si le serveur limite AllowOverride.
+			@file_put_contents($pub . 'index.html', '');
+		}
+		foreach ($etat['fichiers'] as &$f) {
+			if ($f['nom'] === $nom && !$f['supprime'] && empty($f['direct'])) {
+				if (@rename($etat['dir'] . $nom, $pub . $nom)) {
+					$f['direct'] = $etat['dir_public'] . $nom;
+					$ok = true;
+				}
+			}
+		}
+		unset($f);
+		exportcomplet_ecrire_etat($etat);
+	}
+	exportcomplet_deverrou($verrou);
+	return $ok;
 }

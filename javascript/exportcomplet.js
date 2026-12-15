@@ -317,7 +317,15 @@
 				actions.appendChild(el('em', { text: 'supprimé du serveur' }));
 			} else {
 				total += f.taille;
-				actions.appendChild(el('a', { href: f.url, 'class': 'btn btn_mini', text: 'Télécharger', download: f.nom }));
+				if (f.est_direct) {
+					actions.appendChild(el('a', { href: f.url_direct, 'class': 'btn btn_mini', text: 'Télécharger (lien direct)', download: f.nom }));
+				} else {
+					actions.appendChild(el('a', { href: f.url, 'class': 'btn btn_mini', text: 'Télécharger', download: f.nom }));
+					if (f.taille > 500 * 1048576) {
+						actions.appendChild(document.createTextNode(' '));
+						actions.appendChild(el('button', { type: 'button', 'class': 'btn btn_mini btn_secondaire', text: 'Créer un lien direct', title: 'Si le téléchargement coupe', onclick: function () { lienDirect(f); } }));
+					}
+				}
 				actions.appendChild(document.createTextNode(' '));
 				actions.appendChild(el('button', { type: 'button', 'class': 'btn btn_mini btn_secondaire', text: 'Supprimer', onclick: function () { supprimerFichier(f); } }));
 			}
@@ -329,7 +337,7 @@
 			el('h2', { text: (x.termine ? 'Fichiers prêts (' : 'Fichiers déjà prêts (') + x.fichiers.length + ', ' + taille(total) + ' sur le serveur)' })
 		]);
 		if (x.fichiers.length) {
-			bloc.appendChild(el('p', { 'class': 'explication', text: 'Chaque fichier peut être téléchargé dès qu’il apparaît ici, même pendant l’export. Une fois un fichier téléchargé et vérifié, « Supprimer » libère de la place sur le serveur.' }));
+			bloc.appendChild(el('p', { 'class': 'explication', text: 'Chaque fichier peut être téléchargé dès qu’il apparaît ici, même pendant l’export. Une fois un fichier téléchargé et vérifié, « Supprimer » libère de la place sur le serveur. Si le téléchargement d’un gros fichier coupe, utilisez « Créer un lien direct ».' }));
 			bloc.appendChild(el('table', { 'class': 'spip' }, [
 				el('thead', null, [el('tr', null, [el('th', { text: 'Fichier' }), el('th', { text: 'Taille' }), el('th', { text: '' })])]),
 				lignes
@@ -438,6 +446,11 @@
 	function supprimerFichier(f) {
 		if (!confirm('Supprimer « ' + f.nom + ' » du serveur ?\nFaites-le seulement si vous l’avez déjà téléchargé.')) { return; }
 		appeler(f.url_supprimer).then(function (j) { if (!enMarche) { afficher(j); } else { dernier = j; } }).catch(function (e) { alert(e.message); });
+	}
+
+	function lienDirect(f) {
+		if (!confirm('Créer un lien direct pour « ' + f.nom + ' » ?\n\nLe fichier sera servi directement par le serveur web, sans passer par SPIP : le téléchargement ne sera plus coupé et pourra être repris. L’adresse est impossible à deviner, mais toute personne qui la connaît pourrait télécharger ce fichier. Supprimez-le du serveur dès qu’il est récupéré.')) { return; }
+		appeler(f.url_direct).then(function (j) { if (!enMarche) { afficher(j); } else { dernier = j; } }).catch(function (e) { alert(e.message); });
 	}
 
 	function supprimerTout() {

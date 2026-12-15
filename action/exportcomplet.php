@@ -68,6 +68,11 @@ function action_exportcomplet_dist($arg = null) {
 			exportcomplet_json(exportcomplet_reponse_etat());
 			break;
 
+		case 'direct':
+			exportcomplet_lien_direct($param);
+			exportcomplet_json(exportcomplet_reponse_etat());
+			break;
+
 		case 'supprimer':
 			exportcomplet_supprimer_fichier($param);
 			exportcomplet_json(exportcomplet_reponse_etat());
@@ -128,6 +133,11 @@ function exportcomplet_reponse_etat() {
 			if (!$f['supprime']) {
 				$f['url'] = exportcomplet_url('telecharger:' . $f['nom']);
 				$f['url_supprimer'] = exportcomplet_url('supprimer:' . $f['nom']);
+				$f['url_direct'] = !empty($f['direct'])
+					? url_de_base() . implode('/', array_map('rawurlencode', explode('/', $f['direct'])))
+					: exportcomplet_url('direct:' . $f['nom']);
+				$f['est_direct'] = !empty($f['direct']);
+				unset($f['direct']);
 			}
 		}
 		unset($f);
