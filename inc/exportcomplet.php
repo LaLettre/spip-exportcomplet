@@ -15,7 +15,7 @@ if (!defined('_ECRIRE_INC_VERSION')) {
 	return;
 }
 
-const EXPORTCOMPLET_VERSION = '1.3.0';
+const EXPORTCOMPLET_VERSION = '1.3.1';
 /** Taille maximale (octets, compressé) d'un fichier SQL avant de passer au suivant */
 const EXPORTCOMPLET_SQL_PART_MAX = 256 * 1024 * 1024;
 /** Taille visée (octets, non compressé) d'un lot de lignes lu en une requête */
@@ -326,7 +326,7 @@ function exportcomplet_creer(array $options) {
 	}
 	$taches[] = ['type' => 'fin', 'fini' => false];
 
-	$volume = (int) ($options['volume_mo'] ?? 500);
+	$volume = (int) ($options['volume_mo'] ?? 3900);
 	$volume = max(50, min(3900, $volume)) * 1024 * 1024;
 
 	$etat = [

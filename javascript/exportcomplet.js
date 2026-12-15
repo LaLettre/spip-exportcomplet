@@ -122,15 +122,15 @@
 		cbRacine.checked = true;
 		groupes.appendChild(el('p', null, [el('label', null, [cbRacine, ' Fichiers posés à la racine du site (' + infosRacine.fichiers + ' : index.php, .htaccess…) ', el('span', { 'class': 'cible', text: '→ autres.zip' })])]));
 		var vol = el('select', { name: 'volume' });
-		[[250, '250 Mo'], [500, '500 Mo (conseillé)'], [1000, '1 Go'], [2000, '2 Go'], [3900, '3,9 Go (maximum du format ZIP)']].forEach(function (o) {
+		[[250, '250 Mo'], [500, '500 Mo'], [1000, '1 Go'], [2000, '2 Go'], [3900, '3,9 Go, maximum du format ZIP (conseillé)']].forEach(function (o) {
 			var opt = el('option', { value: o[0], text: o[1] });
-			if (o[0] === 500) { opt.selected = true; }
+			if (o[0] === 3900) { opt.selected = true; }
 			vol.appendChild(opt);
 		});
 		form.appendChild(el('fieldset', null, [
 			el('legend', { text: '2. Dossiers et fichiers du site' }),
 			el('p', { 'class': 'explication', text: 'Décochez les dossiers qui n’ont pas besoin d’être sauvegardés (par exemple de gros dossiers sans rapport avec SPIP).' }),
-			el('p', { 'class': 'explication', text: 'Deux archives : autres.zip (tout le site sauf IMG) et IMG.zip. Au-delà de la taille choisie ci-dessous, une archive est découpée en plusieurs morceaux (IMG-1.zip, IMG-2.zip…), car les gros fichiers ZIP échouent souvent à la décompression chez l’hébergeur. Le contenu des caches (tmp/ et local/) n’est pas copié : ces dossiers sont recréés vides.' }),
+			el('p', { 'class': 'explication', text: 'Deux archives : autres.zip (tout le site sauf IMG) et IMG.zip. Au-delà de la taille choisie ci-dessous, une archive est découpée en plusieurs morceaux (IMG-1.zip, IMG-2.zip…), pour limiter le nombre de fichiers. Si la décompression échoue chez l’hébergeur, relancez avec une taille plus petite. Le contenu des caches (tmp/ et local/) n’est pas copié : ces dossiers sont recréés vides.' }),
 			groupes,
 			el('p', null, [el('label', null, ['Découper les archives au-delà de : ', vol])])
 		]));
