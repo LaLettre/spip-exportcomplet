@@ -14,7 +14,7 @@ Les fichiers de plus de 4 Go (limite du format ZIP) sont proposés à part au t�
 Dans l'espace privé : **Configuration → Gestion des plugins → Ajouter des plugins**, puis coller cette adresse dans le champ de téléchargement d'un plugin par son URL :
 
 ```
-https://github.com/LaLettre/spip-exportcomplet/archive/refs/tags/exportcomplet.zip
+https://github.com/LaLettre/spip-exportcomplet/archive/refs/heads/exportcomplet.zip
 ```
 
 Laisser la destination vide (ou `exportcomplet`), valider, puis activer « Export complet ». La page se trouve dans **Maintenance → Export complet du site**.
