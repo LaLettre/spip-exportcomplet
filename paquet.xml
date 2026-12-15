@@ -1,0 +1,16 @@
+<paquet
+	prefix="exportcomplet"
+	categorie="maintenance"
+	version="1.3.0"
+	etat="stable"
+	compatibilite="[4.0.0;4.4.*]"
+	logo="prive/themes/spip/images/exportcomplet-32.png"
+>
+	<nom>Export complet</nom>
+	<auteur>Voltaire</auteur>
+	<licence lien="https://spdx.org/licenses/GPL-3.0-or-later.html">GPL-3.0-or-later</licence>
+
+	<pipeline nom="autoriser" inclure="exportcomplet_autorisations.php" />
+
+	<menu nom="exportcomplet" titre="exportcomplet:titre_menu" parent="menu_administration" position="3" icone="images/exportcomplet-16.png" />
+</paquet>

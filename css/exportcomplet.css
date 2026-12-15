@@ -1,0 +1,28 @@
+.exportcomplet { max-width: none; }
+.exportcomplet fieldset { border: 1px solid #ccc; border-radius: 4px; padding: .5em 1em 1em; margin: 1em 0; }
+.exportcomplet legend { font-weight: bold; font-size: 1.1em; padding: 0 .3em; }
+.exportcomplet .explication { color: #555; font-size: .95em; }
+.exportcomplet-tables { width: 100%; }
+.exportcomplet-tables td, .exportcomplet-tables th { padding: 2px 6px; }
+.exportcomplet-tables tr.stats td { color: #8a5a00; }
+.exportcomplet .num { text-align: right; white-space: nowrap; }
+.exportcomplet .boutons button, .exportcomplet .boutons .btn { margin-right: .5em; }
+.exportcomplet-barre { margin: .8em 0; }
+.exportcomplet-barre .fond { background: #e6e6e6; border-radius: 4px; height: 1.1em; overflow: hidden; }
+.exportcomplet-barre .plein { background: #2a6db0; height: 100%; transition: width .4s; }
+.exportcomplet-barre .pct { font-size: .9em; color: #555; }
+.exportcomplet-ok, .exportcomplet-erreur, .exportcomplet-encours, .exportcomplet-pause { padding: .7em 1em; border-radius: 4px; margin-bottom: 1em; font-size: 1.1em; }
+.exportcomplet-ok p, .exportcomplet-erreur p, .exportcomplet-encours p, .exportcomplet-pause p { margin: .3em 0; }
+.exportcomplet .exportcomplet-gros { font-size: 1.1em; padding: .5em 1.2em; }
+.exportcomplet-ok { background: #e3f4e1; border-left: 4px solid #3a9a2f; }
+.exportcomplet-erreur { background: #fbe4e4; border-left: 4px solid #c0392b; }
+.exportcomplet-encours { background: #e6eff9; border-left: 4px solid #2a6db0; }
+.exportcomplet-pause { background: #fff4dc; border-left: 4px solid #d89a00; }
+.exportcomplet-infos, .exportcomplet-courante { color: #444; }
+.exportcomplet-fichiers table { width: 100%; }
+.exportcomplet-fichiers td { padding: 3px 6px; }
+.exportcomplet-fichiers tr.supprime td { color: #999; }
+.exportcomplet-journal pre { max-height: 18em; overflow: auto; background: #f6f6f6; padding: .5em; font-size: .85em; white-space: pre-wrap; }
+.exportcomplet .btn_danger { background: #c0392b; color: #fff; border-color: #a93226; }
+.exportcomplet-dossiers p { margin: .2em 0; }
+.exportcomplet-dossiers .cible { color: #888; font-size: .9em; }

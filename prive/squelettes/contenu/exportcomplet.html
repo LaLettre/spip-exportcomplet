@@ -1,0 +1,14 @@
+#CACHE{0}
+[(#AUTORISER{webmestre}|sinon_interdire_acces)]
+<h1 class="grostitre"><:exportcomplet:titre_page:></h1>
+
+<div id="exportcomplet" class="exportcomplet">
+	<p class="exportcomplet-chargement">Chargement…</p>
+	<noscript><p>Cette page a besoin de JavaScript.</p></noscript>
+</div>
+
+<script>
+window.exportcompletUrls = [(#VAL{x}|exportcomplet_urls_json)];
+</script>
+<script src="[(#CHEMIN{javascript/exportcomplet.js}|timestamp)]"></script>
+<link rel="stylesheet" href="[(#CHEMIN{css/exportcomplet.css}|timestamp)]" />
