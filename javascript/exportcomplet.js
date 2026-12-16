@@ -131,7 +131,7 @@
 		var cbRacine = el('input', { type: 'checkbox', 'data-racine': '1' });
 		cbRacine.checked = true;
 		cbRacine.addEventListener('change', majTotal);
-		groupes.appendChild(el('p', null, [el('label', null, [cbRacine, ' Fichiers posés à la racine du site (index.php, .htaccess…) ', spanTaille(''), ' ', el('span', { 'class': 'cible', text: '→ autres.zip' })])]));
+		groupes.appendChild(el('p', null, [el('label', null, [cbRacine, ' Fichiers posés à la racine du site (tous, y compris les fichiers cachés) ', spanTaille(''), ' ', el('span', { 'class': 'cible', text: '→ autres.zip' })])]));
 		groupes.appendChild(el('p', { 'class': 'explication', text: 'tmp/ et local/ (caches) ne sont pas dans la liste : leur contenu n’est pas copié, mais ils sont recréés vides dans autres.zip.' }));
 		var total = el('p', { 'class': 'exportcomplet-total' });
 		groupes.appendChild(total);
