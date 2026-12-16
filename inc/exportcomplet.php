@@ -348,6 +348,7 @@ function exportcomplet_creer(array $options) {
 		'ouverts' => [],
 		'fichiers' => [],
 		'ignores' => [],
+		'racine_incluse' => [],
 		'journal' => [],
 		'erreur' => '',
 		'termine' => false,
@@ -660,7 +661,7 @@ function exportcomplet_lister_racine() {
 	$dossiers = [];
 	$fichiers = 0;
 	foreach (scandir($racine) ?: [] as $e) {
-		if ($e === '.' || $e === '..' || is_link($racine . $e)) {
+		if ($e === '.' || $e === '..' || (is_link($racine . $e) && !is_file($racine . $e))) {
 			continue;
 		}
 		if (is_dir($racine . $e)) {
@@ -719,8 +720,9 @@ function exportcomplet_unite_scan(array &$etat, array &$t, array &$ctx) {
 			}
 			$r = ($rel === '' ? '' : $rel . '/') . $e;
 			$a = $racine . $r;
-			if (is_link($a)) {
-				$etat['ignores'][] = $r . ' (lien symbolique)';
+			if (is_link($a) && !is_file($a)) {
+				// lien vers un dossier (risque de boucle) ou lien cassé
+				$etat['ignores'][] = $r . ' (lien symbolique vers un dossier, ou cassé)';
 				continue;
 			}
 			$dossier = is_dir($a);
@@ -744,6 +746,9 @@ function exportcomplet_unite_scan(array &$etat, array &$t, array &$ctx) {
 					continue;
 				}
 				$taille = (int) @filesize($a);
+				if ($rel === '') {
+					$etat['racine_incluse'][] = $e; // pour LISEZMOI
+				}
 				$lignes .= $r . "\n";
 				$t['nb']++;
 				$t['octets'] += $taille;
@@ -1052,6 +1057,15 @@ function exportcomplet_finir(array &$etat) {
 	}
 	if (empty($etat['fichiers_racine'])) {
 		$l[] = 'Fichiers à la racine du site : non sauvegardés (choix au lancement)';
+	} elseif (!empty($etat['racine_incluse'])) {
+		$racine_incluse = array_values(array_unique($etat['racine_incluse']));
+		$l[] = 'Fichiers à la racine du site, dans autres.zip : ' . implode(', ', $racine_incluse);
+		$caches = array_filter($racine_incluse, function ($n) { return $n[0] === '.'; });
+		if ($caches) {
+			$l[] = '  Attention : ' . implode(', ', $caches) . ' commence(nt) par un point. Ces fichiers sont « cachés » :';
+			$l[] = '  invisibles par défaut sur Mac (Cmd+Maj+point pour les voir) et dans certains gestionnaires';
+			$l[] = '  de fichiers. Ils sont bien dans l’archive : vérifiez qu’ils ont été décompressés.';
+		}
 	}
 	$l[] = '';
 	$l[] = 'RESTAURATION';
@@ -1248,7 +1262,7 @@ function exportcomplet_calculer_tailles($recommencer = false, $budget = 5.0) {
 		$etat = ['fini' => false, 'file' => [], 'tailles' => []];
 		$etat['tailles'][''] = ['octets' => 0, 'nb' => 0];
 		foreach (scandir($racine) ?: [] as $e) {
-			if ($e === '.' || $e === '..' || is_link($racine . $e)) {
+			if ($e === '.' || $e === '..' || (is_link($racine . $e) && !is_file($racine . $e))) {
 				continue;
 			}
 			if (is_dir($racine . $e)) {
@@ -1270,7 +1284,7 @@ function exportcomplet_calculer_tailles($recommencer = false, $budget = 5.0) {
 				continue;
 			}
 			$a = $racine . $rel . '/' . $e;
-			if (is_link($a)) {
+			if (is_link($a) && !is_file($a)) {
 				continue;
 			}
 			if (is_dir($a)) {
